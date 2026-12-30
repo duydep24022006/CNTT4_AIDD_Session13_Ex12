@@ -1,0 +1,31 @@
+Command:
+git checkout -b refactor-review
+git apply docs/refactor.diff
+git status -s
+npm test
+
+Output:
+Switched to a new branch 'refactor-review'
+ M server/index.js
+?? server/bookings.js
+
+> test
+> node --test
+
+▶ Booking API (14 tests) - all ✔
+▶ date helpers (7 tests) - all ✔
+▶ Booking API safety (6 tests) - all ✔
+
+ℹ tests 27
+ℹ suites 3
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2185.2068
+
+Commit on refactor-review: 48252908904f8f4cccef1f39ddd1ea81ae41f99f
+TEST_EXIT=0
+
+Nhận xét: Toàn bộ 27/27 test sẵn có đều XANH ngay cả sau khi áp docs/refactor.diff, dù bản diff có chứa 4 thay đổi hành vi.

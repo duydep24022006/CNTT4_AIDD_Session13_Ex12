@@ -1,0 +1,130 @@
+=== CHỨNG MINH BẰNG CÙNG YÊU CẦU HTTP TRÊN 3 PHIÊN BẢN ===
+1. BEFORE_MAIN     : main gốc (45391eb) trước refactor
+2. AFTER_DIFF      : nhánh refactor-review (4825290) sau khi áp docs/refactor.diff
+3. CLEAN_REFACTOR  : main sau khi làm lại bản refactor sạch (tách server/bookings.js giữ nguyên hành vi)
+
+--- [1] BEFORE_MAIN (45391eb) ---
+{
+  "label": "BEFORE_MAIN",
+  "results": {
+    "case1_owner_sort": {
+      "status": 200,
+      "order": [
+        { "id": 5, "title": "Hop sang", "startTime": "09:00" },
+        { "id": 4, "title": "Hop chieu", "startTime": "14:00" }
+      ]
+    },
+    "case2_trim_single": {
+      "postStatus": 201,
+      "queryOwnerMinhCount": 0,
+      "storedOwner": " Minh ",
+      "storedTitle": "  Hop du an  "
+    },
+    "case3_post_cancel": {
+      "bookingId": 7,
+      "status": 200,
+      "body": { "ok": true, "id": 7, "status": "cancelled", "cancelledIds": [7] },
+      "dbStatusAfter": "cancelled"
+    },
+    "case4a_double_cancel_single": {
+      "bookingId": 8,
+      "firstStatus": 200,
+      "secondStatus": 200,
+      "secondBody": { "ok": true, "id": 8, "status": "cancelled", "cancelledIds": [] }
+    },
+    "case4b_cancel_following_from_cancelled": {
+      "firstId": 9,
+      "status": 200,
+      "body": { "ok": true, "id": 9, "status": "cancelled", "cancelledIds": [10, 11] },
+      "seriesStatusesAfter": [
+        { "id": 9, "date": "2030-07-01", "status": "cancelled" },
+        { "id": 10, "date": "2030-07-08", "status": "cancelled" },
+        { "id": 11, "date": "2030-07-15", "status": "cancelled" }
+      ]
+    }
+  }
+}
+
+--- [2] AFTER_DIFF (refactor-review 4825290) ---
+{
+  "label": "AFTER_DIFF",
+  "results": {
+    "case1_owner_sort": {
+      "status": 200,
+      "order": [
+        { "id": 4, "title": "Hop chieu", "startTime": "14:00" },
+        { "id": 5, "title": "Hop sang", "startTime": "09:00" }
+      ]
+    },
+    "case2_trim_single": {
+      "postStatus": 201,
+      "queryOwnerMinhCount": 1,
+      "storedOwner": "Minh",
+      "storedTitle": "Hop du an"
+    },
+    "case3_post_cancel": {
+      "bookingId": 7,
+      "status": 404,
+      "body": { "error": "Không tìm thấy" },
+      "dbStatusAfter": "booked"
+    },
+    "case4a_double_cancel_single": {
+      "bookingId": 8,
+      "firstStatus": 200,
+      "secondStatus": 409,
+      "secondBody": { "error": "Lịch này đã được hủy" }
+    },
+    "case4b_cancel_following_from_cancelled": {
+      "firstId": 9,
+      "status": 409,
+      "body": { "error": "Lịch này đã được hủy" },
+      "seriesStatusesAfter": [
+        { "id": 9, "date": "2030-07-01", "status": "cancelled" },
+        { "id": 10, "date": "2030-07-08", "status": "booked" },
+        { "id": 11, "date": "2030-07-15", "status": "booked" }
+      ]
+    }
+  }
+}
+
+--- [3] CLEAN_REFACTOR (main sau khi làm lại refactor) ---
+{
+  "label": "CLEAN_REFACTOR",
+  "results": {
+    "case1_owner_sort": {
+      "status": 200,
+      "order": [
+        { "id": 5, "title": "Hop sang", "startTime": "09:00" },
+        { "id": 4, "title": "Hop chieu", "startTime": "14:00" }
+      ]
+    },
+    "case2_trim_single": {
+      "postStatus": 201,
+      "queryOwnerMinhCount": 0,
+      "storedOwner": " Minh ",
+      "storedTitle": "  Hop du an  "
+    },
+    "case3_post_cancel": {
+      "bookingId": 7,
+      "status": 200,
+      "body": { "ok": true, "id": 7, "status": "cancelled", "cancelledIds": [7] },
+      "dbStatusAfter": "cancelled"
+    },
+    "case4a_double_cancel_single": {
+      "bookingId": 8,
+      "firstStatus": 200,
+      "secondStatus": 200,
+      "secondBody": { "ok": true, "id": 8, "status": "cancelled", "cancelledIds": [] }
+    },
+    "case4b_cancel_following_from_cancelled": {
+      "firstId": 9,
+      "status": 200,
+      "body": { "ok": true, "id": 9, "status": "cancelled", "cancelledIds": [10, 11] },
+      "seriesStatusesAfter": [
+        { "id": 9, "date": "2030-07-01", "status": "cancelled" },
+        { "id": 10, "date": "2030-07-08", "status": "cancelled" },
+        { "id": 11, "date": "2030-07-15", "status": "cancelled" }
+      ]
+    }
+  }
+}

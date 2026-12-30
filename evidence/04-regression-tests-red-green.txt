@@ -1,0 +1,35 @@
+=== [BƯỚC 1] CHẠY TEST HỒI QUY TRÊN BẢN GỐC (main 45391eb) ===
+Command: node --test tests/refactor-behavior.api.test.js
+▶ Booking API refactor behavior preservation
+  ✔ sorts GET /api/bookings?owner=... by date ASC, start_time ASC, id ASC
+  ✔ preserves raw owner and title strings without trimming on single POST /api/bookings
+  ✔ accepts HTTP POST on /api/bookings/:id/cancel as well as PATCH
+  ✔ stays idempotent (200 with empty cancelledIds) when cancelling an already-cancelled future single booking
+  ✔ cancels remaining future occurrences when scope=following starts from an already-cancelled occurrence
+ℹ tests 5 | pass 5 | fail 0
+
+=== [BƯỚC 2] CHẠY TEST HỒI QUY TRÊN NHÁNH refactor-review (docs/refactor.diff) — TDD RED ===
+Command: node --test tests/refactor-behavior.api.test.js
+▶ Booking API refactor behavior preservation
+  ✖ sorts GET /api/bookings?owner=... by date ASC, start_time ASC, id ASC (actual: ['14:00', '09:00'] vs expected: ['09:00', '14:00'])
+  ✖ preserves raw owner and title strings without trimming on single POST /api/bookings (actual: 1 vs expected: 0)
+  ✖ accepts HTTP POST on /api/bookings/:id/cancel as well as PATCH (actual: 404 vs expected: 200)
+  ✖ stays idempotent (200 with empty cancelledIds) when cancelling an already-cancelled future single booking (actual: 409 vs expected: 200)
+  ✖ cancels remaining future occurrences when scope=following starts from an already-cancelled occurrence (actual: 409 vs expected: 200)
+ℹ tests 5 | pass 0 | fail 5
+
+=== [BƯỚC 3] CHẠY TOÀN BỘ TEST SAU KHI LÀM LẠI BẢN REFACTOR SẠCH — TDD GREEN ===
+Command: npm test
+▶ Booking API (14 tests) - all ✔
+▶ date helpers (7 tests) - all ✔
+▶ Booking API refactor behavior preservation (5 tests) - all ✔
+▶ Booking API safety (6 tests) - all ✔
+ℹ tests 32
+ℹ suites 4
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2599.8514
+EX12_FINAL_TEST_EXIT=0
